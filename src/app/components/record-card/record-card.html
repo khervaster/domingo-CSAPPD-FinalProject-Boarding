@@ -1,0 +1,67 @@
+<article
+  class="card"
+  [class.overdue-card]="isOverdue()"
+  [style.border-left-width.px]="isOverdue() ? 4 : 1"
+>
+  <div class="card-header">
+    <div>
+      <span class="room-tag">{{ record().roomNumber }}</span>
+      <h3 class="tenant-name">{{ record().tenantName }}</h3>
+    </div>
+    <span class="category-badge">{{ record().serviceType }}</span>
+  </div>
+
+  <div class="card-body">
+    <p class="amount">₱{{ record().amount | number: '1.2-2' }}</p>
+    <p class="meta">Due / Req: {{ record().dueDate | date: 'mediumDate' }}</p>
+
+    @if (
+      record().serviceType === 'Electricity' &&
+      record().previousReading !== undefined &&
+      record().currentReading !== undefined
+    ) {
+      <p class="detail-line">
+        Meter: {{ record().previousReading }} → {{ record().currentReading }} kWh ({{
+          record().currentReading! - record().previousReading!
+        }}
+        kWh)
+      </p>
+    }
+
+    @if (record().serviceType === 'Water Delivery' && record().quantity) {
+      <p class="detail-line">Quantity: {{ record().quantity }} gallon(s)</p>
+    }
+
+    <div class="status-row">
+      <span
+        class="status-badge"
+        [class.paid]="record().status === 'Paid' || record().status === 'Completed'"
+        [class.processing]="record().status === 'Processing'"
+        [class.pending]="record().status === 'Pending'"
+      >
+        {{ record().status }}
+      </span>
+      @if (isOverdue()) {
+        <span class="overdue-badge">OVERDUE</span>
+      }
+    </div>
+  </div>
+
+  <div class="card-actions">
+    <a [routerLink]="['/records', record()._id]" class="btn btn-outline">Details</a>
+
+    @if (role() === 'Management') {
+      <a [routerLink]="['/records/edit', record()._id]" class="btn btn-outline">Edit</a>
+
+      @if (record().status === 'Pending' || record().status === 'Processing') {
+        <button type="button" class="btn btn-success" (click)="markComplete.emit(record())">
+          {{ record().serviceType === 'Water Delivery' ? 'Complete' : 'Mark Paid' }}
+        </button>
+      }
+
+      <button type="button" class="btn btn-danger" (click)="deleteRecord.emit(record()._id!)">
+        Delete
+      </button>
+    }
+  </div>
+</article>

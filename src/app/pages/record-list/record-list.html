@@ -1,10 +1,23 @@
-<h2>Boarding House Records ({{ recordService.currentRole() }} View)</h2>
-
-<div class="list">
-  @for (item of records(); track item._id) {
-    <div class="card">
-      <strong>{{ item.roomNumber }} - {{ item.tenantName }}</strong>
-      <span>{{ item.serviceType }} | ₱{{ item.amount }} | {{ item.status }}</span>
-    </div>
-  }
+<div class="page-header">
+  <h1>Billing & Service Requests</h1>
+  <p class="subtitle">Manage rent, utility bills, and water delivery requests.</p>
 </div>
+
+@if (recordService.flashMessage()) {
+  <div class="feedback-banner">{{ recordService.flashMessage() }}</div>
+}
+
+@if (records().length === 0) {
+  <div class="empty-state">No boarding house records found.</div>
+} @else {
+  <div class="cards-grid">
+    @for (item of records(); track item._id) {
+      <app-record-card
+        [record]="item"
+        [role]="recordService.currentRole()"
+        (markComplete)="handleStatusComplete($event)"
+        (deleteRecord)="handleDelete($event)"
+      />
+    }
+  </div>
+}

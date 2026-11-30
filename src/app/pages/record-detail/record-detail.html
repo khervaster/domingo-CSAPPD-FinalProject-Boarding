@@ -1,1 +1,64 @@
-<p>record-detail works!</p>
+<div class="detail-wrapper">
+  <a routerLink="/records" class="back-link">← Back to Records</a>
+
+  @if (errorMessage()) {
+    <div class="error-box">{{ errorMessage() }}</div>
+  }
+
+  @if (record(); as rec) {
+    <div class="detail-card">
+      <div class="detail-header">
+        <div>
+          <span class="category-tag">{{ rec.serviceType }}</span>
+          <h1>{{ rec.tenantName }} ({{ rec.roomNumber }})</h1>
+        </div>
+        <span class="status-pill">{{ rec.status }}</span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">Amount</span>
+          <span class="value">₱{{ rec.amount | number: '1.2-2' }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="label">Due / Request Date</span>
+          <span class="value">{{ rec.dueDate | date: 'fullDate' }}</span>
+        </div>
+
+        @if (rec.serviceType === 'Electricity' && rec.previousReading !== undefined) {
+          <div class="info-item">
+            <span class="label">Sub-Meter Reading</span>
+            <span class="value">
+              {{ rec.previousReading }} kWh → {{ rec.currentReading }} kWh ({{
+                rec.currentReading! - rec.previousReading!
+              }}
+              kWh)
+            </span>
+          </div>
+        }
+
+        @if (rec.serviceType === 'Water Delivery' && rec.quantity) {
+          <div class="info-item">
+            <span class="label">Delivery Quantity</span>
+            <span class="value">{{ rec.quantity }} Gallon(s)</span>
+          </div>
+        }
+
+        <div class="info-item full">
+          <span class="label">Notes</span>
+          <span class="value">{{ rec.notes || 'No additional remarks provided.' }}</span>
+        </div>
+      </div>
+
+      @if (recordService.currentRole() === 'Management') {
+        <div class="actions">
+          <a [routerLink]="['/records/edit', rec._id]" class="btn-edit">Edit Record</a>
+          <button type="button" class="btn-delete" (click)="deleteItem(rec._id!)">
+            Delete Record
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

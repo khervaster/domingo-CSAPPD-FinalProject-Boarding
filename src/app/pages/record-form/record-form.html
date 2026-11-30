@@ -12,12 +12,7 @@
     <div class="grid-two">
       <div class="field">
         <label for="tenantName">Tenant Name *</label>
-        <input
-          id="tenantName"
-          type="text"
-          formControlName="tenantName"
-          placeholder="e.g., Juan Dela Cruz"
-        />
+        <input id="tenantName" type="text" formControlName="tenantName" placeholder="e.g., Juan Dela Cruz" />
         @if (recordForm.get('tenantName')?.invalid && recordForm.get('tenantName')?.touched) {
           <span class="error-text">Tenant name is required.</span>
         }
@@ -25,12 +20,7 @@
 
       <div class="field">
         <label for="roomNumber">Room Number *</label>
-        <input
-          id="roomNumber"
-          type="text"
-          formControlName="roomNumber"
-          placeholder="e.g., Room 204"
-        />
+        <input id="roomNumber" type="text" formControlName="roomNumber" placeholder="e.g., Room 204" />
         @if (recordForm.get('roomNumber')?.invalid && recordForm.get('roomNumber')?.touched) {
           <span class="error-text">Room number is required.</span>
         }
@@ -59,7 +49,9 @@
 
     @if (recordForm.get('serviceType')?.value === 'Electricity') {
       <div class="dynamic-box">
-        <p class="box-title">Electricity Sub-Meter Calculator (₱12.50 / kWh)</p>
+        <p class="box-title">
+          Electricity Sub-Meter Calculator (₱{{ recordService.rates().electricityRate | number:'1.2-2' }} / kWh)
+        </p>
         <div class="grid-two">
           <div class="field">
             <label for="previousReading">Previous Reading (kWh)</label>
@@ -67,8 +59,7 @@
               id="previousReading"
               type="number"
               formControlName="previousReading"
-              (input)="calculateElectricityAmount()"
-            />
+              (input)="calculateElectricityAmount()" />
           </div>
           <div class="field">
             <label for="currentReading">Current Reading (kWh)</label>
@@ -76,8 +67,7 @@
               id="currentReading"
               type="number"
               formControlName="currentReading"
-              (input)="calculateElectricityAmount()"
-            />
+              (input)="calculateElectricityAmount()" />
           </div>
         </div>
       </div>
@@ -85,7 +75,9 @@
 
     @if (recordForm.get('serviceType')?.value === 'Water Delivery') {
       <div class="dynamic-box">
-        <p class="box-title">Water Gallon Delivery (₱35.00 / Gallon)</p>
+        <p class="box-title">
+          Water Gallon Delivery (₱{{ recordService.rates().waterDeliveryRate | number:'1.2-2' }} / Gallon)
+        </p>
         <div class="field">
           <label for="quantity">Number of Gallons</label>
           <input
@@ -93,8 +85,7 @@
             type="number"
             min="1"
             formControlName="quantity"
-            (input)="calculateWaterDeliveryAmount()"
-          />
+            (input)="calculateWaterDeliveryAmount()" />
         </div>
       </div>
     }
@@ -123,18 +114,13 @@
 
     <div class="field">
       <label for="notes">Notes / Remarks</label>
-      <textarea
-        id="notes"
-        rows="3"
-        formControlName="notes"
-        placeholder="Optional details..."
-      ></textarea>
+      <textarea id="notes" rows="3" formControlName="notes" placeholder="Optional details..."></textarea>
     </div>
 
     <div class="form-actions">
       <a routerLink="/records" class="btn-cancel">Cancel</a>
       <button type="submit" class="btn-submit" [disabled]="submitting()">
-        {{ submitting() ? 'Saving...' : isEditMode() ? 'Update Record' : 'Save Record' }}
+        {{ submitting() ? 'Saving...' : (isEditMode() ? 'Update Record' : 'Save Record') }}
       </button>
     </div>
   </form>

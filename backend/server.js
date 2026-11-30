@@ -6,6 +6,7 @@ const cors = require('cors');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ServiceRecord = require('./ServiceRecord');
+const RateConfig = require('./RateConfig');
 
 app.use(cors());
 app.use(express.json());
@@ -69,6 +70,32 @@ app.delete('/api/records/:id', async (req, res) => {
     res.status(204).send();
   } catch (error) {
     res.status(400).json({ message: 'Delete failed', error: error.message });
+  }
+});
+
+app.get('/api/rates', async (req, res) => {
+  try {
+    let config = await RateConfig.findOne({ key: 'default' });
+    if (!config) {
+      config = await RateConfig.create({ key: 'default' });
+    }
+    res.status(200).json(config);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to retrieve rates', error: error.message });
+  }
+});
+
+app.put('/api/rates', async (req, res) => {
+  try {
+    const { electricityRate, waterDeliveryRate, waterBillRate } = req.body;
+    const updated = await RateConfig.findOneAndUpdate(
+      { key: 'default' },
+      { electricityRate, waterDeliveryRate, waterBillRate },
+      { new: true, upsert: true, runValidators: true },
+    );
+    res.status(200).json(updated);
+  } catch (error) {
+    res.status(400).json({ message: 'Failed to update rates', error: error.message });
   }
 });
 

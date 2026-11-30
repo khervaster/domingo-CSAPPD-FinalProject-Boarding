@@ -11,3 +11,9 @@ export interface ServiceRecord {
   quantity?: number;
   notes?: string;
 }
+
+export interface RateConfig {
+  electricityRate: number;
+  waterDeliveryRate: number;
+  waterBillRate: number;
+}

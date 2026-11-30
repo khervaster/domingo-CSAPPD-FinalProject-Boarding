@@ -12,6 +12,79 @@ h1 {
   font-size: 0.9rem;
 }
 
+.rates-panel {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.rates-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.rates-header h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.rates-sub {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: 0.15rem;
+}
+
+.save-rates-btn {
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  border: none;
+  background-color: #0284c7;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.save-rates-btn:hover {
+  background-color: #0369a1;
+}
+
+.save-rates-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.rate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rate-field label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.rate-field input {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
 .toolbar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

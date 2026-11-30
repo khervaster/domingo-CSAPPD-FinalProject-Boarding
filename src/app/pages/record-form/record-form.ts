@@ -3,11 +3,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecordService } from '../../services/record';
 import { ServiceRecord } from '../../models/service-record';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-record-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, CommonModule],
   templateUrl: './record-form.html',
   styleUrl: './record-form.css',
 })
@@ -41,7 +42,7 @@ export class RecordForm implements OnInit {
       this.isEditMode.set(true);
       this.recordId.set(id);
       this.recordService.getRecordById(id).subscribe({
-        next: (data) => {
+        next: data => {
           this.recordForm.patchValue({
             tenantName: data.tenantName,
             roomNumber: data.roomNumber,
@@ -52,10 +53,10 @@ export class RecordForm implements OnInit {
             previousReading: data.previousReading ?? 0,
             currentReading: data.currentReading ?? 0,
             quantity: data.quantity ?? 1,
-            notes: data.notes ?? '',
+            notes: data.notes ?? ''
           });
         },
-        error: () => this.errorMessage.set('Could not load record for editing.'),
+        error: () => this.errorMessage.set('Could not load record for editing.')
       });
     }
   }
@@ -66,22 +67,26 @@ export class RecordForm implements OnInit {
       this.calculateWaterDeliveryAmount();
     } else if (type === 'Electricity') {
       this.calculateElectricityAmount();
+    } else if (type === 'Water Bill') {
+      this.recordForm.patchValue({ amount: this.recordService.rates().waterBillRate });
     }
   }
 
   calculateElectricityAmount(): void {
     const prev = Number(this.recordForm.get('previousReading')?.value || 0);
     const curr = Number(this.recordForm.get('currentReading')?.value || 0);
+    const rate = this.recordService.rates().electricityRate;
     if (curr >= prev) {
-      const total = Number(((curr - prev) * 12.5).toFixed(2));
+      const total = Number(((curr - prev) * rate).toFixed(2));
       this.recordForm.patchValue({ amount: total });
     }
   }
 
   calculateWaterDeliveryAmount(): void {
     const qty = Number(this.recordForm.get('quantity')?.value || 1);
+    const rate = this.recordService.rates().waterDeliveryRate;
     if (qty >= 1) {
-      this.recordForm.patchValue({ amount: qty * 35 });
+      this.recordForm.patchValue({ amount: Number((qty * rate).toFixed(2)) });
     }
   }
 
@@ -104,7 +109,7 @@ export class RecordForm implements OnInit {
         error: () => {
           this.errorMessage.set('Failed to update record. Please check inputs.');
           this.submitting.set(false);
-        },
+        }
       });
     } else {
       this.recordService.createRecord(payload).subscribe({
@@ -115,7 +120,7 @@ export class RecordForm implements OnInit {
         error: () => {
           this.errorMessage.set('Failed to create record. Please check inputs.');
           this.submitting.set(false);
-        },
+        }
       });
     }
   }

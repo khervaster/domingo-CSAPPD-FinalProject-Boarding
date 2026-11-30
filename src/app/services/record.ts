@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { ServiceRecord } from '../models/service-record';
+import { Observable, tap } from 'rxjs';
+import { ServiceRecord, RateConfig } from '../models/service-record';
 
 @Injectable({
   providedIn: 'root',
@@ -9,9 +9,19 @@ import { ServiceRecord } from '../models/service-record';
 export class RecordService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:3000/api/records';
+  private ratesUrl = 'http://localhost:3000/api/rates';
 
   currentRole = signal<'Boarder' | 'Management'>('Management');
   flashMessage = signal<string>('');
+  rates = signal<RateConfig>({
+    electricityRate: 12.5,
+    waterDeliveryRate: 35,
+    waterBillRate: 150
+  });
+
+  constructor() {
+    this.loadRates();
+  }
 
   toggleRole(): void {
     this.currentRole.update((role) => (role === 'Management' ? 'Boarder' : 'Management'));
@@ -40,5 +50,17 @@ export class RecordService {
 
   deleteRecord(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  loadRates(): void {
+    this.http.get<RateConfig>(this.ratesUrl).subscribe({
+      next: data => this.rates.set(data)
+    });
+  }
+
+  updateRates(rates: RateConfig): Observable<RateConfig> {
+    return this.http.put<RateConfig>(this.ratesUrl, rates).pipe(
+      tap(updated => this.rates.set(updated))
+    );
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RecordService } from '../../services/record';
 import { ServiceRecord } from '../../models/service-record';
@@ -19,6 +19,11 @@ export class RecordList implements OnInit {
   searchTerm = signal('');
   selectedCategory = signal('All');
   sortBy = signal('dueDateAsc');
+
+  electricityRate = signal(12.5);
+  waterDeliveryRate = signal(35);
+  waterBillRate = signal(150);
+  savingRates = signal(false);
 
   filteredRecords = computed(() => {
     const query = this.searchTerm().toLowerCase().trim();
@@ -47,6 +52,15 @@ export class RecordList implements OnInit {
     });
   });
 
+  constructor() {
+    effect(() => {
+      const current = this.recordService.rates();
+      this.electricityRate.set(current.electricityRate);
+      this.waterDeliveryRate.set(current.waterDeliveryRate);
+      this.waterBillRate.set(current.waterBillRate);
+    });
+  }
+
   ngOnInit(): void {
     this.recordService.getRecords().subscribe({
       next: (data) => this.records.set(data),
@@ -56,6 +70,23 @@ export class RecordList implements OnInit {
     this.recordService.getRecords().subscribe({
       next: (data) => this.records.set(data),
     });
+  }
+
+  saveRates(): void {
+    this.savingRates.set(true);
+    this.recordService
+      .updateRates({
+        electricityRate: Number(this.electricityRate()),
+        waterDeliveryRate: Number(this.waterDeliveryRate()),
+        waterBillRate: Number(this.waterBillRate()),
+      })
+      .subscribe({
+        next: () => {
+          this.savingRates.set(false);
+          this.recordService.setFlashMessage('Utility & service rates updated.');
+        },
+        error: () => this.savingRates.set(false),
+      });
   }
 
   resetFilters(): void {

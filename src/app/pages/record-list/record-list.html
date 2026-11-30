@@ -3,15 +3,78 @@
   <p class="subtitle">Filter by service category, search by tenant or room, and sort records.</p>
 </div>
 
+@if (recordService.currentRole() === 'Management') {
+  <section class="rates-panel">
+    <div class="rates-header">
+      <div>
+        <h2>Admin Rate Configuration</h2>
+        <p class="rates-sub">
+          Set dynamic pricing used by the billing and service request calculators.
+        </p>
+      </div>
+      <button type="button" class="save-rates-btn" [disabled]="savingRates()" (click)="saveRates()">
+        {{ savingRates() ? 'Saving...' : 'Save Rates' }}
+      </button>
+    </div>
+
+    <div class="rates-grid">
+      <div class="rate-field">
+        <label for="elecRate">Electricity Rate (₱ / kWh)</label>
+        <input
+          id="elecRate"
+          type="number"
+          step="0.01"
+          min="0"
+          [ngModel]="electricityRate()"
+          (ngModelChange)="electricityRate.set($event)"
+        />
+      </div>
+
+      <div class="rate-field">
+        <label for="deliveryRate">Water Gallon Delivery (₱ / Gallon)</label>
+        <input
+          id="deliveryRate"
+          type="number"
+          step="1"
+          min="0"
+          [ngModel]="waterDeliveryRate()"
+          (ngModelChange)="waterDeliveryRate.set($event)"
+        />
+      </div>
+
+      <div class="rate-field">
+        <label for="waterBillRate">Standard Water Bill (₱ / Month)</label>
+        <input
+          id="waterBillRate"
+          type="number"
+          step="1"
+          min="0"
+          [ngModel]="waterBillRate()"
+          (ngModelChange)="waterBillRate.set($event)"
+        />
+      </div>
+    </div>
+  </section>
+}
+
+@if (recordService.flashMessage()) {
+  <div class="feedback-banner">{{ recordService.flashMessage() }}</div>
+}
+
 <div class="toolbar">
   <input
     type="text"
     placeholder="Search tenant name or room..."
     [ngModel]="searchTerm()"
     (ngModelChange)="searchTerm.set($event)"
-    class="control" />
+    class="control"
+  />
 
-  <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)" class="control">
+  <select
+    [ngModel]="selectedCategory()"
+    (ngModelChange)="selectedCategory.set($event)"
+    class="control"
+  >
     <option value="All">All Categories</option>
     <option value="Rent">Rent</option>
     <option value="Electricity">Electricity</option>
@@ -27,10 +90,6 @@
   </select>
 </div>
 
-@if (recordService.flashMessage()) {
-  <div class="feedback-banner">{{ recordService.flashMessage() }}</div>
-}
-
 @if (filteredRecords().length === 0) {
   <div class="empty-state">
     <p>No matching boarding house records found.</p>
@@ -45,7 +104,8 @@
         [record]="item"
         [role]="recordService.currentRole()"
         (markComplete)="handleStatusComplete($event)"
-        (deleteRecord)="handleDelete($event)" />
+        (deleteRecord)="handleDelete($event)"
+      />
     }
   </div>
 }

@@ -1,23 +1,51 @@
 <div class="page-header">
   <h1>Billing & Service Requests</h1>
-  <p class="subtitle">Manage rent, utility bills, and water delivery requests.</p>
+  <p class="subtitle">Filter by service category, search by tenant or room, and sort records.</p>
+</div>
+
+<div class="toolbar">
+  <input
+    type="text"
+    placeholder="Search tenant name or room..."
+    [ngModel]="searchTerm()"
+    (ngModelChange)="searchTerm.set($event)"
+    class="control" />
+
+  <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)" class="control">
+    <option value="All">All Categories</option>
+    <option value="Rent">Rent</option>
+    <option value="Electricity">Electricity</option>
+    <option value="Water Bill">Water Bill</option>
+    <option value="Water Delivery">Water Delivery</option>
+  </select>
+
+  <select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)" class="control">
+    <option value="dueDateAsc">Sort: Due Date (Earliest)</option>
+    <option value="dueDateDesc">Sort: Due Date (Latest)</option>
+    <option value="amountDesc">Sort: Amount (Highest)</option>
+    <option value="amountAsc">Sort: Amount (Lowest)</option>
+  </select>
 </div>
 
 @if (recordService.flashMessage()) {
   <div class="feedback-banner">{{ recordService.flashMessage() }}</div>
 }
 
-@if (records().length === 0) {
-  <div class="empty-state">No boarding house records found.</div>
+@if (filteredRecords().length === 0) {
+  <div class="empty-state">
+    <p>No matching boarding house records found.</p>
+    @if (records().length > 0) {
+      <button type="button" class="reset-btn" (click)="resetFilters()">Reset Filters</button>
+    }
+  </div>
 } @else {
   <div class="cards-grid">
-    @for (item of records(); track item._id) {
+    @for (item of filteredRecords(); track item._id) {
       <app-record-card
         [record]="item"
         [role]="recordService.currentRole()"
         (markComplete)="handleStatusComplete($event)"
-        (deleteRecord)="handleDelete($event)"
-      />
+        (deleteRecord)="handleDelete($event)" />
     }
   </div>
 }

@@ -1,1 +1,44 @@
-<p>home works!</p>
+<section class="hero">
+  <div>
+    <h1>DoManage Boarding House Portal</h1>
+    <p class="subtitle">
+      @if (recordService.currentRole() === 'Management') {
+        Monitor unpaid rent, electricity sub-meters, water bills, and tenant water delivery
+        requests.
+      } @else {
+        Submit water gallon delivery requests and log your rent, electricity, or water bill
+        payments.
+      }
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a routerLink="/records/create" class="btn-primary">
+      {{
+        recordService.currentRole() === 'Boarder'
+          ? 'Request Water / Log Payment'
+          : '+ Add New Record'
+      }}
+    </a>
+    <a routerLink="/records" class="btn-secondary">View All Records</a>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Unpaid Balance</span>
+    <p class="stat-value">₱{{ totalUnpaid() | number: '1.2-2' }}</p>
+    <span class="stat-sub">Pending Rent, Electricity & Water</span>
+  </div>
+
+  <div class="stat-card">
+    <span class="stat-label">Pending Water Deliveries</span>
+    <p class="stat-value">{{ pendingDeliveries() }}</p>
+    <span class="stat-sub">Active gallon refill requests</span>
+  </div>
+
+  <div class="stat-card alert">
+    <span class="stat-label">Overdue Items</span>
+    <p class="stat-value">{{ overdueCount() }}</p>
+    <span class="stat-sub">Past due date & unresolved</span>
+  </div>
+</section>

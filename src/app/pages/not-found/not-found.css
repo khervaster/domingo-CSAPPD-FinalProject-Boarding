@@ -1,0 +1,25 @@
+.not-found {
+  text-align: center;
+  padding: 4rem 1rem;
+}
+
+h1 {
+  font-size: 4rem;
+  font-weight: 700;
+  color: #0284c7;
+}
+
+p {
+  color: #475569;
+  margin: 0.75rem 0 1.5rem;
+}
+
+.home-btn {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+  background-color: #0f172a;
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+}

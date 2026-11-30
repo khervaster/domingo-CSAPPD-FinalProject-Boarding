@@ -1,19 +1,51 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RecordService } from '../../services/record';
 import { ServiceRecord } from '../../models/service-record';
 import { RecordCard } from '../../components/record-card/record-card';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-record-list',
   standalone: true,
-  imports: [CommonModule, RecordCard],
+  imports: [CommonModule, RecordCard, FormsModule],
   templateUrl: './record-list.html',
   styleUrl: './record-list.css',
 })
 export class RecordList implements OnInit {
   recordService = inject(RecordService);
+
   records = signal<ServiceRecord[]>([]);
+  searchTerm = signal('');
+  selectedCategory = signal('All');
+  sortBy = signal('dueDateAsc');
+
+  filteredRecords = computed(() => {
+    const query = this.searchTerm().toLowerCase().trim();
+    const category = this.selectedCategory();
+    const sortOption = this.sortBy();
+
+    const filtered = this.records().filter((rec) => {
+      const matchesCategory = category === 'All' || rec.serviceType === category;
+      const matchesSearch =
+        rec.tenantName.toLowerCase().includes(query) ||
+        rec.roomNumber.toLowerCase().includes(query);
+      return matchesCategory && matchesSearch;
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sortOption === 'dueDateAsc') {
+        return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
+      }
+      if (sortOption === 'dueDateDesc') {
+        return new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime();
+      }
+      if (sortOption === 'amountDesc') {
+        return b.amount - a.amount;
+      }
+      return a.amount - b.amount;
+    });
+  });
 
   ngOnInit(): void {
     this.recordService.getRecords().subscribe({
@@ -24,6 +56,12 @@ export class RecordList implements OnInit {
     this.recordService.getRecords().subscribe({
       next: (data) => this.records.set(data),
     });
+  }
+
+  resetFilters(): void {
+    this.searchTerm.set('');
+    this.selectedCategory.set('All');
+    this.sortBy.set('dueDateAsc');
   }
 
   handleStatusComplete(record: ServiceRecord): void {

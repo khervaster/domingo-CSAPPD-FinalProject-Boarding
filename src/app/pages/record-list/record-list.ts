@@ -25,6 +25,7 @@ export class RecordList implements OnInit {
   records = signal<ServiceRecord[]>([]);
   searchTerm = signal('');
   selectedCategory = signal('All');
+  selectedStatus = signal<'All' | 'Unpaid' | 'Overdue' | 'Settled'>('All');
   sortBy = signal('dueDateAsc');
   groupBy = signal<'none' | 'category' | 'month'>('none');
 
@@ -37,13 +38,25 @@ export class RecordList implements OnInit {
     const query = this.searchTerm().toLowerCase().trim();
     const category = this.selectedCategory();
     const sortOption = this.sortBy();
+    const statusFilter = this.selectedStatus();
 
     const filtered = this.records().filter((rec) => {
       const matchesCategory = category === 'All' || rec.serviceType === category;
       const matchesSearch =
         rec.tenantName.toLowerCase().includes(query) ||
         rec.roomNumber.toLowerCase().includes(query);
-      return matchesCategory && matchesSearch;
+
+      const isUnresolved = rec.status === 'Pending' || rec.status === 'Processing';
+      let matchesStatus = true;
+      if (statusFilter === 'Unpaid') {
+        matchesStatus = isUnresolved;
+      } else if (statusFilter === 'Overdue') {
+        matchesStatus = isUnresolved && this.isOverdue(rec);
+      } else if (statusFilter === 'Settled') {
+        matchesStatus = rec.status === 'Paid' || rec.status === 'Completed';
+      }
+
+      return matchesCategory && matchesSearch && matchesStatus;
     });
 
     return [...filtered].sort((a, b) => {
@@ -89,7 +102,6 @@ export class RecordList implements OnInit {
         .filter((group) => group.items.length > 0);
     }
 
-    // Group by Month (YYYY-MM key for chronological order)
     const monthMap = new Map<string, RecordGroup>();
 
     for (const rec of list) {
@@ -130,10 +142,11 @@ export class RecordList implements OnInit {
       next: (data) => this.records.set(data),
     });
   }
-  loadRecords(): void {
-    this.recordService.getRecords().subscribe({
-      next: (data) => this.records.set(data),
-    });
+
+  isOverdue(rec: ServiceRecord): boolean {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return new Date(rec.dueDate) < today;
   }
 
   saveRates(): void {

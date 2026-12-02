@@ -21,6 +21,12 @@ export class Home implements OnInit {
       .reduce((sum, r) => sum + r.amount, 0),
   );
 
+  totalCollected = computed(() =>
+    this.records()
+      .filter((r) => r.status === 'Paid' || r.status === 'Completed')
+      .reduce((sum, r) => sum + r.amount, 0),
+  );
+
   pendingDeliveries = computed(
     () =>
       this.records().filter(
@@ -38,9 +44,27 @@ export class Home implements OnInit {
     ).length;
   });
 
+  attentionItems = computed(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return this.records()
+      .filter((r) => {
+        const unresolved = r.status === 'Pending' || r.status === 'Processing';
+        if (!unresolved) return false;
+        return r.serviceType === 'Water Delivery' || new Date(r.dueDate) < today;
+      })
+      .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
+  });
+
   ngOnInit(): void {
     this.recordService.getRecords().subscribe({
       next: (data) => this.records.set(data),
     });
+  }
+
+  isOverdue(rec: ServiceRecord): boolean {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return new Date(rec.dueDate) < today;
   }
 }

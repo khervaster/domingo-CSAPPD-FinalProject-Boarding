@@ -1,5 +1,5 @@
 <section class="hero">
-  <div>
+  <div class="hero-text">
     <h1>DoManage Boarding House Portal</h1>
     <p class="subtitle">
       @if (recordService.currentRole() === 'Management') {
@@ -24,21 +24,66 @@
 </section>
 
 <section class="stats-grid">
-  <div class="stat-card">
+  <a routerLink="/records" class="stat-card">
     <span class="stat-label">Total Unpaid Balance</span>
     <p class="stat-value">₱{{ totalUnpaid() | number: '1.2-2' }}</p>
-    <span class="stat-sub">Pending Rent, Electricity & Water</span>
-  </div>
+    <span class="stat-sub">Pending Rent, Electricity & Water →</span>
+  </a>
 
-  <div class="stat-card">
+  <a routerLink="/records" class="stat-card success">
+    <span class="stat-label">Collected / Settled</span>
+    <p class="stat-value">₱{{ totalCollected() | number: '1.2-2' }}</p>
+    <span class="stat-sub">Paid bills & completed deliveries →</span>
+  </a>
+
+  <a routerLink="/records" class="stat-card">
     <span class="stat-label">Pending Water Deliveries</span>
     <p class="stat-value">{{ pendingDeliveries() }}</p>
-    <span class="stat-sub">Active gallon refill requests</span>
-  </div>
+    <span class="stat-sub">Active gallon refill requests →</span>
+  </a>
 
-  <div class="stat-card alert">
+  <a routerLink="/records" class="stat-card alert">
     <span class="stat-label">Overdue Items</span>
     <p class="stat-value">{{ overdueCount() }}</p>
-    <span class="stat-sub">Past due date & unresolved</span>
+    <span class="stat-sub">Past due date & unresolved →</span>
+  </a>
+</section>
+
+<section class="attention-section">
+  <div class="attention-header">
+    <div>
+      <h2>Needs Attention</h2>
+      <p class="attention-sub">Overdue balances and active water gallon delivery requests.</p>
+    </div>
+    <a routerLink="/records" class="view-all-link">Manage in Records →</a>
   </div>
+
+  @if (attentionItems().length === 0) {
+    <div class="attention-empty">All caught up! No overdue bills or pending water deliveries.</div>
+  } @else {
+    <div class="attention-list">
+      @for (item of attentionItems(); track item._id) {
+        <div class="attention-row">
+          <div class="attention-info">
+            <div class="attention-top">
+              <span class="room-pill">{{ item.roomNumber }}</span>
+              <strong>{{ item.tenantName }}</strong>
+              <span class="type-text">• {{ item.serviceType }}</span>
+            </div>
+            <span class="due-text">Due / Requested: {{ item.dueDate | date: 'mediumDate' }}</span>
+          </div>
+
+          <div class="attention-right">
+            @if (isOverdue(item)) {
+              <span class="flag-overdue">OVERDUE</span>
+            } @else {
+              <span class="flag-delivery">DELIVERY</span>
+            }
+            <span class="row-amount">₱{{ item.amount | number: '1.2-2' }}</span>
+            <a [routerLink]="['/records', item._id]" class="row-link">Details</a>
+          </div>
+        </div>
+      }
+    </div>
+  }
 </section>

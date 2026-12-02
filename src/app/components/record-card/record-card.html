@@ -8,7 +8,7 @@
       <span class="room-tag">{{ record().roomNumber }}</span>
       <h3 class="tenant-name">{{ record().tenantName }}</h3>
     </div>
-    <span class="category-badge">{{ record().serviceType }}</span>
+    <span class="category-badge" [attr.data-category]="record().serviceType">{{ record().serviceType }}</span>
   </div>
 
   <div class="card-body">

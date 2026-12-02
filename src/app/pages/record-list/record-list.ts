@@ -29,6 +29,7 @@ export class RecordList implements OnInit {
   sortBy = signal('dueDateAsc');
   groupBy = signal<'none' | 'category' | 'month'>('none');
 
+  ratesExpanded = signal(false);
   electricityRate = signal(12.5);
   waterDeliveryRate = signal(35);
   waterBillRate = signal(150);
@@ -72,6 +73,16 @@ export class RecordList implements OnInit {
       return a.amount - b.amount;
     });
   });
+
+  filteredTotal = computed(() => this.filteredRecords().reduce((sum, rec) => sum + rec.amount, 0));
+
+  hasActiveFilters = computed(
+    () =>
+      this.searchTerm().trim() !== '' ||
+      this.selectedCategory() !== 'All' ||
+      this.selectedStatus() !== 'All' ||
+      this.groupBy() !== 'none',
+  );
 
   groupedRecords = computed<RecordGroup[]>(() => {
     const mode = this.groupBy();
@@ -138,15 +149,19 @@ export class RecordList implements OnInit {
   }
 
   ngOnInit(): void {
-    this.recordService.getRecords().subscribe({
-      next: (data) => this.records.set(data),
-    });
+    this.loadRecords();
   }
 
   isOverdue(rec: ServiceRecord): boolean {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return new Date(rec.dueDate) < today;
+  }
+
+  loadRecords(): void {
+    this.recordService.getRecords().subscribe({
+      next: (data) => this.records.set(data),
+    });
   }
 
   saveRates(): void {
@@ -160,6 +175,7 @@ export class RecordList implements OnInit {
       .subscribe({
         next: () => {
           this.savingRates.set(false);
+          this.ratesExpanded.set(false);
           this.recordService.setFlashMessage('Utility & service rates updated.');
         },
         error: () => this.savingRates.set(false),
@@ -169,6 +185,7 @@ export class RecordList implements OnInit {
   resetFilters(): void {
     this.searchTerm.set('');
     this.selectedCategory.set('All');
+    this.selectedStatus.set('All');
     this.sortBy.set('dueDateAsc');
     this.groupBy.set('none');
   }

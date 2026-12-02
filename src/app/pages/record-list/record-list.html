@@ -6,56 +6,84 @@
 </div>
 
 @if (recordService.currentRole() === 'Management') {
-  <section class="rates-panel">
-    <div class="rates-header">
-      <div>
+  <section class="rates-panel" [class.collapsed]="!ratesExpanded()">
+    <div class="rates-header" [class.no-margin]="!ratesExpanded()">
+      <div class="rates-summary">
         <h2>Admin Rate Configuration</h2>
-        <p class="rates-sub">
-          Set dynamic pricing used by the billing and service request calculators.
-        </p>
+        @if (!ratesExpanded()) {
+          <p class="rates-sub">
+            Current Rates:
+            <strong>₱{{ recordService.rates().electricityRate | number: '1.2-2' }}/kWh</strong> •
+            <strong>₱{{ recordService.rates().waterDeliveryRate | number: '1.0-0' }}/gal</strong> •
+            <strong>₱{{ recordService.rates().waterBillRate | number: '1.0-0' }}/mo</strong>
+          </p>
+        } @else {
+          <p class="rates-sub">
+            Set dynamic pricing used by the billing and service request calculators.
+          </p>
+        }
       </div>
-      <button type="button" class="save-rates-btn" [disabled]="savingRates()" (click)="saveRates()">
-        {{ savingRates() ? 'Saving...' : 'Save Rates' }}
-      </button>
+
+      <div class="rates-actions">
+        @if (ratesExpanded()) {
+          <button
+            type="button"
+            class="save-rates-btn"
+            [disabled]="savingRates()"
+            (click)="saveRates()"
+          >
+            {{ savingRates() ? 'Saving...' : 'Save Rates' }}
+          </button>
+        }
+        <button
+          type="button"
+          class="toggle-rates-btn"
+          (click)="ratesExpanded.set(!ratesExpanded())"
+        >
+          {{ ratesExpanded() ? 'Close' : 'Edit Rates' }}
+        </button>
+      </div>
     </div>
 
-    <div class="rates-grid">
-      <div class="rate-field">
-        <label for="elecRate">Electricity Rate (₱ / kWh)</label>
-        <input
-          id="elecRate"
-          type="number"
-          step="0.01"
-          min="0"
-          [ngModel]="electricityRate()"
-          (ngModelChange)="electricityRate.set($event)"
-        />
-      </div>
+    @if (ratesExpanded()) {
+      <div class="rates-grid">
+        <div class="rate-field">
+          <label for="elecRate">Electricity Rate (₱ / kWh)</label>
+          <input
+            id="elecRate"
+            type="number"
+            step="0.01"
+            min="0"
+            [ngModel]="electricityRate()"
+            (ngModelChange)="electricityRate.set($event)"
+          />
+        </div>
 
-      <div class="rate-field">
-        <label for="deliveryRate">Water Gallon Delivery (₱ / Gallon)</label>
-        <input
-          id="deliveryRate"
-          type="number"
-          step="1"
-          min="0"
-          [ngModel]="waterDeliveryRate()"
-          (ngModelChange)="waterDeliveryRate.set($event)"
-        />
-      </div>
+        <div class="rate-field">
+          <label for="deliveryRate">Water Gallon Delivery (₱ / Gallon)</label>
+          <input
+            id="deliveryRate"
+            type="number"
+            step="1"
+            min="0"
+            [ngModel]="waterDeliveryRate()"
+            (ngModelChange)="waterDeliveryRate.set($event)"
+          />
+        </div>
 
-      <div class="rate-field">
-        <label for="waterBillRate">Standard Water Bill (₱ / Month)</label>
-        <input
-          id="waterBillRate"
-          type="number"
-          step="1"
-          min="0"
-          [ngModel]="waterBillRate()"
-          (ngModelChange)="waterBillRate.set($event)"
-        />
+        <div class="rate-field">
+          <label for="waterBillRate">Standard Water Bill (₱ / Month)</label>
+          <input
+            id="waterBillRate"
+            type="number"
+            step="1"
+            min="0"
+            [ngModel]="waterBillRate()"
+            (ngModelChange)="waterBillRate.set($event)"
+          />
+        </div>
       </div>
-    </div>
+    }
   </section>
 }
 
@@ -64,7 +92,11 @@
 }
 
 <div class="toolbar">
-  <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)" class="control">
+  <select
+    [ngModel]="selectedCategory()"
+    (ngModelChange)="selectedCategory.set($event)"
+    class="control"
+  >
     <option value="All">All Categories</option>
     <option value="Rent">Rent</option>
     <option value="Electricity">Electricity</option>
@@ -97,7 +129,20 @@
     placeholder="Search tenant name or room..."
     [ngModel]="searchTerm()"
     (ngModelChange)="searchTerm.set($event)"
-    class="control" />
+    class="control"
+  />
+</div>
+
+<div class="results-bar">
+  <span class="results-summary">
+    Showing <strong>{{ filteredRecords().length }}</strong>
+    {{ filteredRecords().length === 1 ? 'record' : 'records' }}
+    • Filtered Total: <strong>₱{{ filteredTotal() | number: '1.2-2' }}</strong>
+  </span>
+
+  @if (hasActiveFilters()) {
+    <button type="button" class="clear-filters-btn" (click)="resetFilters()">Clear filters</button>
+  }
 </div>
 
 @if (filteredRecords().length === 0) {

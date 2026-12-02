@@ -1,6 +1,8 @@
 <div class="page-header">
   <h1>Billing & Service Requests</h1>
-  <p class="subtitle">Filter by service category, search by tenant or room, and sort records.</p>
+  <p class="subtitle">
+    Filter by service category, search by tenant or room, and group or sort records.
+  </p>
 </div>
 
 @if (recordService.currentRole() === 'Management') {
@@ -88,6 +90,12 @@
     <option value="amountDesc">Sort: Amount (Highest)</option>
     <option value="amountAsc">Sort: Amount (Lowest)</option>
   </select>
+
+  <select [ngModel]="groupBy()" (ngModelChange)="groupBy.set($event)" class="control">
+    <option value="none">Group: None</option>
+    <option value="category">Group: Bill Type</option>
+    <option value="month">Group: Month</option>
+  </select>
 </div>
 
 @if (filteredRecords().length === 0) {
@@ -97,7 +105,7 @@
       <button type="button" class="reset-btn" (click)="resetFilters()">Reset Filters</button>
     }
   </div>
-} @else {
+} @else if (groupBy() === 'none') {
   <div class="cards-grid">
     @for (item of filteredRecords(); track item._id) {
       <app-record-card
@@ -106,6 +114,33 @@
         (markComplete)="handleStatusComplete($event)"
         (deleteRecord)="handleDelete($event)"
       />
+    }
+  </div>
+} @else {
+  <div class="groups-container">
+    @for (group of groupedRecords(); track group.key) {
+      <section class="group-section">
+        <div class="group-header">
+          <div class="group-title-wrap">
+            <h2>{{ group.title }}</h2>
+            <span class="group-count"
+              >{{ group.items.length }} {{ group.items.length === 1 ? 'record' : 'records' }}</span
+            >
+          </div>
+          <span class="group-subtotal">Subtotal: ₱{{ group.totalAmount | number: '1.2-2' }}</span>
+        </div>
+
+        <div class="cards-grid">
+          @for (item of group.items; track item._id) {
+            <app-record-card
+              [record]="item"
+              [role]="recordService.currentRole()"
+              (markComplete)="handleStatusComplete($event)"
+              (deleteRecord)="handleDelete($event)"
+            />
+          }
+        </div>
+      </section>
     }
   </div>
 }

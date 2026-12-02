@@ -5,6 +5,13 @@ import { ServiceRecord } from '../../models/service-record';
 import { RecordCard } from '../../components/record-card/record-card';
 import { FormsModule } from '@angular/forms';
 
+interface RecordGroup {
+  key: string;
+  title: string;
+  items: ServiceRecord[];
+  totalAmount: number;
+}
+
 @Component({
   selector: 'app-record-list',
   standalone: true,
@@ -19,6 +26,7 @@ export class RecordList implements OnInit {
   searchTerm = signal('');
   selectedCategory = signal('All');
   sortBy = signal('dueDateAsc');
+  groupBy = signal<'none' | 'category' | 'month'>('none');
 
   electricityRate = signal(12.5);
   waterDeliveryRate = signal(35);
@@ -50,6 +58,62 @@ export class RecordList implements OnInit {
       }
       return a.amount - b.amount;
     });
+  });
+
+  groupedRecords = computed<RecordGroup[]>(() => {
+    const mode = this.groupBy();
+    const list = this.filteredRecords();
+
+    if (mode === 'none') {
+      return [];
+    }
+
+    if (mode === 'category') {
+      const categoryOrder: ServiceRecord['serviceType'][] = [
+        'Rent',
+        'Electricity',
+        'Water Bill',
+        'Water Delivery',
+      ];
+
+      return categoryOrder
+        .map((cat) => {
+          const items = list.filter((rec) => rec.serviceType === cat);
+          return {
+            key: cat,
+            title: cat,
+            items,
+            totalAmount: items.reduce((sum, r) => sum + r.amount, 0),
+          };
+        })
+        .filter((group) => group.items.length > 0);
+    }
+
+    // Group by Month (YYYY-MM key for chronological order)
+    const monthMap = new Map<string, RecordGroup>();
+
+    for (const rec of list) {
+      const date = new Date(rec.dueDate);
+      const isValid = !isNaN(date.getTime());
+      const key = isValid
+        ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+        : 'no-date';
+      const title = isValid
+        ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+        : 'No Due Date';
+
+      if (!monthMap.has(key)) {
+        monthMap.set(key, { key, title, items: [], totalAmount: 0 });
+      }
+      const group = monthMap.get(key)!;
+      group.items.push(rec);
+      group.totalAmount += rec.amount;
+    }
+
+    const groups = Array.from(monthMap.values());
+    return this.sortBy() === 'dueDateDesc'
+      ? groups.sort((a, b) => b.key.localeCompare(a.key))
+      : groups.sort((a, b) => a.key.localeCompare(b.key));
   });
 
   constructor() {
@@ -93,6 +157,7 @@ export class RecordList implements OnInit {
     this.searchTerm.set('');
     this.selectedCategory.set('All');
     this.sortBy.set('dueDateAsc');
+    this.groupBy.set('none');
   }
 
   handleStatusComplete(record: ServiceRecord): void {

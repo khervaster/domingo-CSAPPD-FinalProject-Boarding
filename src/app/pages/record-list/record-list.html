@@ -64,19 +64,7 @@
 }
 
 <div class="toolbar">
-  <input
-    type="text"
-    placeholder="Search tenant name or room..."
-    [ngModel]="searchTerm()"
-    (ngModelChange)="searchTerm.set($event)"
-    class="control"
-  />
-
-  <select
-    [ngModel]="selectedCategory()"
-    (ngModelChange)="selectedCategory.set($event)"
-    class="control"
-  >
+  <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)" class="control">
     <option value="All">All Categories</option>
     <option value="Rent">Rent</option>
     <option value="Electricity">Electricity</option>
@@ -91,6 +79,12 @@
     <option value="Settled">Status: Paid / Completed</option>
   </select>
 
+  <select [ngModel]="groupBy()" (ngModelChange)="groupBy.set($event)" class="control">
+    <option value="none">Group: None</option>
+    <option value="category">Group: Bill Type</option>
+    <option value="month">Group: Month</option>
+  </select>
+
   <select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)" class="control">
     <option value="dueDateAsc">Sort: Due Date (Earliest)</option>
     <option value="dueDateDesc">Sort: Due Date (Latest)</option>
@@ -98,11 +92,12 @@
     <option value="amountAsc">Sort: Amount (Lowest)</option>
   </select>
 
-  <select [ngModel]="groupBy()" (ngModelChange)="groupBy.set($event)" class="control">
-    <option value="none">Group: None</option>
-    <option value="category">Group: Bill Type</option>
-    <option value="month">Group: Month</option>
-  </select>
+  <input
+    type="text"
+    placeholder="Search tenant name or room..."
+    [ngModel]="searchTerm()"
+    (ngModelChange)="searchTerm.set($event)"
+    class="control" />
 </div>
 
 @if (filteredRecords().length === 0) {

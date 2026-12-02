@@ -86,18 +86,44 @@ h1 {
 }
 
 .toolbar {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 0.85rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.65rem;
   margin-bottom: 1.5rem;
 }
 
 .control {
-  padding: 0.65rem 0.85rem;
+  padding: 0.6rem 0.7rem;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   background-color: #ffffff;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+}
+
+.toolbar select.control {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.toolbar input.control {
+  width: auto;
+  flex: 1 1 240px;
+  min-width: 200px;
+}
+
+@media (max-width: 960px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .toolbar select.control {
+    flex: 1 1 160px;
+  }
+
+  .toolbar input.control {
+    flex: 1 1 100%;
+  }
 }
 
 .feedback-banner {

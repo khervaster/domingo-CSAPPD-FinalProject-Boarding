@@ -2,6 +2,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
   padding: 1rem 1.5rem;
   background-color: #1e293b;
   color: #ffffff;
@@ -21,15 +23,23 @@
 }
 
 .badge {
-  background-color: #334155;
-  padding: 0.2rem 0.55rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  background-color: #0284c7;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.badge.boarder {
+  background-color: #059669;
 }
 
 .links {
   display: flex;
   gap: 1.25rem;
+  flex-wrap: wrap;
 }
 
 .links a {
@@ -54,4 +64,17 @@
 
 .toggle-btn:hover {
   background-color: #475569;
+}
+
+@media (max-width: 640px) {
+  .navbar {
+    padding: 0.9rem 1rem;
+  }
+
+  .links {
+    order: 3;
+    width: 100%;
+    padding-top: 0.5rem;
+    border-top: 1px solid #334155;
+  }
 }

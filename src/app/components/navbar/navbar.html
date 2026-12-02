@@ -1,7 +1,9 @@
 <nav class="navbar">
   <div class="brand">
     <a routerLink="/home">DoManage</a>
-    <span class="badge">{{ recordService.currentRole() }}</span>
+    <span class="badge" [class.boarder]="recordService.currentRole() === 'Boarder'">
+      {{ recordService.currentRole() }}
+    </span>
   </div>
 
   <div class="links">

@@ -70,6 +70,10 @@
               (input)="calculateElectricityAmount()" />
           </div>
         </div>
+        <p class="calc-preview">
+          {{ electricityKwh() }} kWh × ₱{{ recordService.rates().electricityRate | number:'1.2-2' }}
+          = <strong>₱{{ (electricityKwh() * recordService.rates().electricityRate) | number:'1.2-2' }}</strong>
+        </p>
       </div>
     }
 
@@ -87,6 +91,10 @@
             formControlName="quantity"
             (input)="calculateWaterDeliveryAmount()" />
         </div>
+        <p class="calc-preview">
+          {{ waterQuantity() }} gallon(s) × ₱{{ recordService.rates().waterDeliveryRate | number:'1.2-2' }}
+          = <strong>₱{{ (waterQuantity() * recordService.rates().waterDeliveryRate) | number:'1.2-2' }}</strong>
+        </p>
       </div>
     }
 

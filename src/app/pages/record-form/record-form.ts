@@ -42,7 +42,7 @@ export class RecordForm implements OnInit {
       this.isEditMode.set(true);
       this.recordId.set(id);
       this.recordService.getRecordById(id).subscribe({
-        next: data => {
+        next: (data) => {
           this.recordForm.patchValue({
             tenantName: data.tenantName,
             roomNumber: data.roomNumber,
@@ -53,10 +53,10 @@ export class RecordForm implements OnInit {
             previousReading: data.previousReading ?? 0,
             currentReading: data.currentReading ?? 0,
             quantity: data.quantity ?? 1,
-            notes: data.notes ?? ''
+            notes: data.notes ?? '',
           });
         },
-        error: () => this.errorMessage.set('Could not load record for editing.')
+        error: () => this.errorMessage.set('Could not load record for editing.'),
       });
     }
   }
@@ -90,6 +90,16 @@ export class RecordForm implements OnInit {
     }
   }
 
+  electricityKwh(): number {
+    const prev = Number(this.recordForm.get('previousReading')?.value || 0);
+    const curr = Number(this.recordForm.get('currentReading')?.value || 0);
+    return Math.max(0, curr - prev);
+  }
+
+  waterQuantity(): number {
+    return Math.max(0, Number(this.recordForm.get('quantity')?.value || 0));
+  }
+
   onSubmit(): void {
     if (this.recordForm.invalid) {
       this.recordForm.markAllAsTouched();
@@ -109,7 +119,7 @@ export class RecordForm implements OnInit {
         error: () => {
           this.errorMessage.set('Failed to update record. Please check inputs.');
           this.submitting.set(false);
-        }
+        },
       });
     } else {
       this.recordService.createRecord(payload).subscribe({
@@ -120,7 +130,7 @@ export class RecordForm implements OnInit {
         error: () => {
           this.errorMessage.set('Failed to create record. Please check inputs.');
           this.submitting.set(false);
-        }
+        },
       });
     }
   }

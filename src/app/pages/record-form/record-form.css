@@ -115,3 +115,17 @@ textarea {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.calc-preview {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: #334155;
+}
